@@ -80,7 +80,7 @@ getCfdiPdf($uuid): \SplFileObject
 
 PDF generado al vuelo
 
-PDF generado dinámicamente desde el XML con la plantilla fiscal del emisor (no se persiste).
+PDF generado dinámicamente desde el XML (no se persiste), con el formato y el logo del emisor. Configúralos con `PUT /emisores/{rfc}/pdf-formato` y `PUT /emisores/{rfc}/logo`; aplican también a CFDI ya timbrados.
 
 ### Example
 

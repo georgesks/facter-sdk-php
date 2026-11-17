@@ -76,7 +76,7 @@ requestCancellation($uuid, $idempotency_key, $cancellation_request): \Facter\Sdk
 
 Solicitar cancelación SAT
 
-Solicita la cancelación ante el SAT. Respuesta `202 Accepted`: el proceso es asíncrono (puede tardar hasta 72 h hábiles con aceptación del receptor). Seguir por GET o webhook `cfdi.cancelado`.
+Solicita la cancelación ante el SAT. Respuesta `202 Accepted`: el proceso es asíncrono (puede tardar hasta 72 h hábiles con aceptación del receptor). Seguir por GET o webhook `cfdi.cancelado`.  **Motivo 01 (con sustitución).** El SAT solo acepta el motivo 01 si el CFDI de `folio_sustitucion_uuid` declara `CfdiRelacionados` tipo 04 hacia el que se cancela; si no, recibe la solicitud y luego la descarta (`cfdi.cancelacion_rechazada`). Antes de enviar, Facter revisa el folio con sus propios datos: - Mismo UUID que el que se cancela → `422 FOLIO_SUSTITUCION_MISMO_UUID`. - CFDI del emisor cancelado o sin timbrar → `422 FOLIO_SUSTITUCION_NO_VIGENTE`. - CFDI del emisor sin relación 04 registrada en Facter → se envía y el `202` trae `data.warnings[].code = FOLIO_SUSTITUCION_SIN_RELACION_04`. - UUID que no está entre los CFDIs del emisor (p. ej. timbrado con otro PAC) → se envía y el `202` trae `data.warnings[].code = FOLIO_SUSTITUCION_NO_VERIFICADO`.  Una advertencia no impide la cancelación: indica que el SAT probablemente la rechazará.
 
 ### Example
 

@@ -155,6 +155,44 @@ $evento = json_decode($raw, true);   // cfdi.timbrado, cfdi.cancelado, ...
 
 ---
 
+## Logo y formato del PDF del emisor
+
+El PDF de cada CFDI (`$cfdis->getCfdiPdf($uuid)`) sale con el logo y el formato
+de su emisor. Configúralos por emisor; aplican también a los CFDI ya timbrados:
+
+```php
+use Facter\Sdk\Api\EmisoresApi;
+use Facter\Sdk\Model\LogoUploadRequest;
+use Facter\Sdk\Model\PdfFormatoRequest;
+
+$emisores = new EmisoresApi(new \GuzzleHttp\Client(), $config);
+
+// Logo: PNG, JPG o WebP, máximo 1.5 MB
+$emisores->uploadEmisorLogo('EKU9003173C9', new LogoUploadRequest([
+    'imagen_base64'  => base64_encode(file_get_contents('logo.png')),
+    'nombre_archivo' => 'logo.png',
+]));
+
+// Formatos disponibles y vista previa antes de elegir
+foreach ($emisores->listPdfFormatos()->getData() as $f) {
+    echo $f->getClave(), ' — ', $f->getNombre(), PHP_EOL;
+}
+$muestra = $emisores->previewEmisorPdfFormato('EKU9003173C9', 'cfdi40_corporativo_verde');
+
+// Elegir el formato
+$emisores->setEmisorPdfFormato('EKU9003173C9', new PdfFormatoRequest([
+    'formato' => 'cfdi40_corporativo_verde',
+]));
+
+// Estado actual
+$pdf = $emisores->getEmisor('EKU9003173C9')->getData()->getPdf();
+echo $pdf->getFormatoNombre(), ' · logo: ', $pdf->getLogo()->getTieneLogo() ? 'sí' : 'no';
+```
+
+Para quitar el logo: `$emisores->deleteEmisorLogo('EKU9003173C9')`.
+
+---
+
 ## Manejo de errores
 
 Toda respuesta de error sigue el envoltorio estándar del API. Las excepciones son
@@ -166,8 +204,9 @@ try {
 } catch (\Facter\Sdk\ApiException $e) {
     $body = json_decode($e->getResponseBody(), true);
     // $e->getCode()            → HTTP status (402, 422, 429, ...)
-    // $body['error']['code']   → código de negocio (NO_STAMPS_AVAILABLE, ...)
-    // $body['error']['docs']   → enlace a la doc del error
+    // $body['code']            → código de negocio (NO_STAMPS_AVAILABLE, LOGO_INVALID, ...)
+    // $body['errors']          → detalle por campo, cuando aplica
+    // $body['docs']            → enlace a la doc del error
 }
 ```
 
@@ -179,7 +218,7 @@ try {
 |---|---|---|
 | CFDIs | `CFDIsApi` | Timbrar, validar, listar, consultar, XML, PDF |
 | Cancelaciones | `CancelacionesApi` | Solicitar y consultar cancelación SAT |
-| Emisores | `EmisoresApi` | Alta, listar, detalle, subir CSD |
+| Emisores | `EmisoresApi` | Alta, listar, detalle, subir CSD, logo y formato del PDF |
 | Timbres | `TimbresApi` | Saldo del pool, reporte de consumo |
 
 > Los webhooks **se configuran desde la aplicación web** de Facter (*Mi cuenta → Webhooks*), no por el SDK/API. Lo que el SDK te da es la **verificación de firma** de las entregas — ver [Webhooks: verifica la firma](#webhooks-verifica-la-firma).

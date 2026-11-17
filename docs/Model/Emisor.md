@@ -13,5 +13,6 @@ Name | Type | Description | Notes
 **status** | **string** |  | [optional]
 **reused** | **bool** | true si se vinculó una cuenta existente con el mismo RFC (respuesta 200); false si se creó un tenant nuevo (respuesta 201). | [optional]
 **csd** | [**\Facter\Sdk\Model\EmisorCsd**](EmisorCsd.md) |  | [optional]
+**pdf** | [**\Facter\Sdk\Model\EmisorPdf**](EmisorPdf.md) | Solo en GET /emisores/{rfc}: formato y logo de sus PDF. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)
