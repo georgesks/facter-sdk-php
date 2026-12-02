@@ -1,23 +1,33 @@
 {
     "name": "georgesks/facter-sdk-php",
-    "description": "API pública para timbrar **CFDI 4.0** usando la infraestructura de Facter.  **Modelo comercial:** un **cliente principal** (plan PREPAGO) compra timbres; sus **emisores** (cada uno un tenant con su propio RFC y CSD) consumen del saldo del principal.  El contrato de entrada es el **JSON canónico CFDI 4.0**: el integrador envía el comprobante completo (Emisor, Receptor, Conceptos, Impuestos, Complemento...). Facter **valida** consistencia aritmética y contra catálogos SAT pero **no recalcula** totales — tu sistema es el sistema de registro.  **Ambientes:** prueba en **Demo** `https://demo.facter.com.mx/api/ext/v1` (sandbox de pruebas, sin cobro real, datos efímeros) y, cuando estés listo, pasa a **Producción** `https://v2.facter.com.mx/api/ext/v1` (timbrado real, consume timbres). Necesitas **una cuenta y una API key por ambiente**; la key de un ambiente no funciona en el otro. El host define el comportamiento.  **Autenticación:** `Authorization: Bearer fct_live_xxx`. **Idempotencia obligatoria** en endpoints mutadores vía header `Idempotency-Key`. Toda respuesta incluye `X-Request-Id` para soporte.  Documentación completa, quickstart y ejemplos: https://v2.facter.com.mx/developers",
+    "description": "SDK oficial en PHP para el API Externo de Facter: timbrado de CFDI 4.0 (Ingreso, Egreso, Traslado, Pagos 2.0, Carta Porte 3.1), cancelaciones, emisores y saldo de timbres.",
     "keywords": [
-        "openapitools",
-        "openapi-generator",
-        "openapi",
-        "php",
+        "cfdi",
+        "cfdi 4.0",
+        "sat",
+        "facturacion",
+        "factura electronica",
+        "timbrado",
+        "carta porte",
+        "mexico",
+        "facter",
         "sdk",
-        "rest",
         "api"
     ],
-    "homepage": "https://github.com/georgesks/facter-sdk-php",
+    "homepage": "https://v2.facter.com.mx/developers",
     "license": "MIT",
     "authors": [
         {
-            "name": "OpenAPI",
-            "homepage": "https://openapi-generator.tech"
+            "name": "Jorge Gomez",
+            "homepage": "https://github.com/georgesks",
+            "role": "Developer"
         }
     ],
+    "support": {
+        "docs": "https://v2.facter.com.mx/developers",
+        "issues": "https://github.com/georgesks/facter-sdk-php/issues",
+        "source": "https://github.com/georgesks/facter-sdk-php"
+    },
     "require": {
         "php": "^7.4 || ^8.0",
         "ext-curl": "*",
