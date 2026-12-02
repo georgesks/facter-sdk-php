@@ -23,7 +23,7 @@ createEmisor($idempotency_key, $emisor_create_request): \Facter\Sdk\Model\Emisor
 
 Dar de alta un emisor
 
-Da de alta un emisor a partir de su RFC. Si el RFC NO existe como cuenta, crea el tenant hijo (branch default, timbrado activo, billing PREPAGO saldo 0). Si el RFC YA existe como una cuenta libre (sin pertenecer a ningún pool ni ser principal/source), reusa esa cuenta sin tocar sus datos fiscales (responde 200 con `reused: true`). En ambos casos la vincula al cliente y la agrega al pool de timbres del principal. Transaccional con rollback total.
+Da de alta un emisor a partir de su RFC. Cada cliente tiene su propia cuenta por RFC: aunque el RFC ya exista en Facter (la cuenta web de la empresa o el emisor de otro integrador), se crea una cuenta nueva de tu cliente (branch default, timbrado activo, billing PREPAGO saldo 0, sin CSD) y nunca se comparte con nadie. Si tu cliente ya tuvo ese emisor y lo desvinculó, se vuelve a vincular con su historial, su CSD y sus CFDI (responde 200 con `reused: true`). En ambos casos queda en el pool de timbres del principal. Transaccional con rollback total.
 
 ### Example
 

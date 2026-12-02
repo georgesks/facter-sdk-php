@@ -4,9 +4,72 @@ All URIs are relative to https://demo.facter.com.mx/api/ext/v1, except if the op
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
+| [**getCancellationAcuse()**](CancelacionesApi.md#getCancellationAcuse) | **GET** /cfdis/{uuid}/cancelacion/acuse | Descargar acuse de cancelación |
 | [**getCancellationStatus()**](CancelacionesApi.md#getCancellationStatus) | **GET** /cfdis/{uuid}/cancelacion | Estatus de cancelación |
 | [**requestCancellation()**](CancelacionesApi.md#requestCancellation) | **POST** /cfdis/{uuid}/cancelacion | Solicitar cancelación SAT |
 
+
+## `getCancellationAcuse()`
+
+```php
+getCancellationAcuse($uuid, $formato): \SplFileObject
+```
+
+Descargar acuse de cancelación
+
+Acuse de la cancelación del CFDI, para respaldarla ante el receptor. Disponible desde que se solicita la cancelación (también en proceso o rechazada).  - `formato=pdf` (default): acuse generado al vuelo por Facter con los datos del comprobante, el motivo, el folio de sustitución, la fecha y el código de respuesta del SAT, el estatus actual con la última consulta y el sello del SAT. Es una representación: el comprobante con validez es el XML firmado. - `formato=xml`: acuse firmado por el SAT, tal como lo regresó el PAC al solicitar la cancelación. `GET /cfdis/{uuid}/cancelacion` indica en `acuse_xml_disponible` si existe.  El acuse que publica el portal del SAT no se ofrece por API: se obtiene con la e.firma del emisor.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure Bearer authorization: bearerAuth
+$config = Facter\Sdk\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
+
+$apiInstance = new Facter\Sdk\Api\CancelacionesApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$uuid = AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE; // string | UUID (Folio Fiscal) del CFDI.
+$formato = 'pdf'; // string | pdf (default) o xml.
+
+try {
+    $result = $apiInstance->getCancellationAcuse($uuid, $formato);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling CancelacionesApi->getCancellationAcuse: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **uuid** | **string**| UUID (Folio Fiscal) del CFDI. | |
+| **formato** | **string**| pdf (default) o xml. | [optional] [default to &#39;pdf&#39;] |
+
+### Return type
+
+**\SplFileObject**
+
+### Authorization
+
+[bearerAuth](../../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/pdf`, `application/xml`, `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
 
 ## `getCancellationStatus()`
 

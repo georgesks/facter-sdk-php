@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **xml** | **string** | XML timbrado completo. | [optional]
 **environment** | **string** | Presente solo en el ambiente demo (timbrado contra sandbox de pruebas). | [optional]
 **reconciliation_pending** | **bool** | Presente solo si la persistencia/consumo está pendiente de conciliación; el CFDI es válido. | [optional]
+**carta_porte** | [**\Facter\Sdk\Model\CartaPorteStampInfo**](CartaPorteStampInfo.md) |  | [optional]
 **links** | [**\Facter\Sdk\Model\CfdiLinks**](CfdiLinks.md) |  | [optional]
 **timbres** | [**\Facter\Sdk\Model\StampResponseDataTimbres**](StampResponseDataTimbres.md) |  | [optional]
 

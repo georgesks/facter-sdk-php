@@ -5,8 +5,10 @@
 [![License](https://img.shields.io/packagist/l/georgesks/facter-sdk-php.svg)](LICENSE)
 
 SDK oficial en PHP para el **API Externo de Facter**: timbra CFDI 4.0 (Ingreso,
-Egreso y Pagos 2.0), administra emisores, consulta tu saldo de timbres y recibe
-webhooks — todo con la infraestructura de timbrado de Facter.
+Egreso, Traslado y Pagos 2.0, con Carta Porte 3.1, Impuestos Locales y
+complementos de concepto), administra emisores, cancela y descarga acuses,
+consulta tu saldo de timbres y recibe webhooks — todo con la infraestructura de
+timbrado de Facter.
 
 📚 **Documentación interactiva del API:** <https://v2.facter.com.mx/developers>
 
@@ -134,6 +136,61 @@ $resultado = $cfdis->validateCfdi($req);
 
 ---
 
+## Tipos de comprobante y complementos
+
+| Tipo | Notas |
+|---|---|
+| **I** Ingreso | Admite Carta Porte, Impuestos Locales y complementos de concepto. |
+| **E** Egreso / Nota de crédito | `CfdiRelacionados` obligatorio (`TipoRelacion` 01–07). |
+| **T** Traslado | `SubTotal` y `Total` en 0, sin impuestos ni forma/método de pago; Carta Porte opcional. |
+| **P** Pagos 2.0 | Complemento `Pagos`. |
+
+Nómina (**N**) aún no está soportada (`422 UNSUPPORTED_COMPROBANTE_TYPE`).
+
+**Complementos del comprobante** (en `Complemento`):
+
+```php
+use Facter\Sdk\Model\Complemento;
+use Facter\Sdk\Model\CartaPorte31;
+use Facter\Sdk\Model\CcpMercancias;
+use Facter\Sdk\Model\ImpuestosLocales10;
+use Facter\Sdk\Model\ImpuestosLocales10TrasladosLocalesInner;
+
+$complemento = new Complemento([
+    // Carta Porte 3.1: si omites IdCCP, Facter lo genera.
+    'carta_porte' => new CartaPorte31([
+        'version'           => '3.1',
+        'transp_internac'   => 'No',
+        'ubicaciones'       => [ /* CcpUbicacion ... */ ],
+        'mercancias'        => new CcpMercancias([ /* ... */ ]),
+        'figura_transporte' => [ /* CcpFigura ... */ ],
+    ]),
+    // Impuestos Locales 1.0 (ISH, cedulares...). El Total del comprobante los incluye.
+    'impuestos_locales' => new ImpuestosLocales10([
+        'version'             => '1.0',
+        'totalde_retenciones' => '0.00',
+        'totalde_traslados'   => '30.00',
+        'traslados_locales'   => [new ImpuestosLocales10TrasladosLocalesInner([
+            'imp_loc_trasladado' => 'ISH',
+            'tasade_traslado'    => '3.00',
+            'importe'            => '30.00',
+        ])],
+    ]),
+]);
+
+// Al timbrar con Carta Porte, la respuesta trae el IdCCP asignado:
+$idCcp = $resp->getData()->getCartaPorte()->getIdCcp();
+```
+
+**Complementos de concepto** (en cada `Concepto`): `cuenta_predial`
+(`CuentaPredial`, arrendamiento), `inst_educativas` (`InstEducativas10`,
+colegiaturas IEDU) e `hidro_y_petro` (`HidroYPetro10`, combustibles).
+
+> Las retenciones **a nivel comprobante** usan `RetencionComprobante` (solo
+> `Impuesto` e `Importe`); las de cada concepto siguen usando `Retencion`.
+
+---
+
 ## Webhooks: verifica la firma
 
 Facter firma cada webhook con HMAC-SHA256. **Siempre** verifica antes de confiar
@@ -193,6 +250,27 @@ Para quitar el logo: `$emisores->deleteEmisorLogo('EKU9003173C9')`.
 
 ---
 
+## Acuse de cancelación
+
+Disponible desde que se solicita la cancelación (también en proceso o rechazada):
+
+```php
+use Facter\Sdk\Api\CancelacionesApi;
+
+$cancelaciones = new CancelacionesApi(new \GuzzleHttp\Client(), $config);
+
+// PDF (default): representación generada por Facter.
+$pdf = $cancelaciones->getCancellationAcuse($uuid);            // \SplFileObject
+copy($pdf->getPathname(), "acuse-$uuid.pdf");
+
+// XML firmado por el SAT, si existe:
+if ($cancelaciones->getCancellationStatus($uuid)->getData()->getAcuseXmlDisponible()) {
+    $xml = $cancelaciones->getCancellationAcuse($uuid, 'xml');
+}
+```
+
+---
+
 ## Manejo de errores
 
 Toda respuesta de error sigue el envoltorio estándar del API. Las excepciones son
@@ -217,7 +295,7 @@ try {
 | Recurso | Clase | Operaciones |
 |---|---|---|
 | CFDIs | `CFDIsApi` | Timbrar, validar, listar, consultar, XML, PDF |
-| Cancelaciones | `CancelacionesApi` | Solicitar y consultar cancelación SAT |
+| Cancelaciones | `CancelacionesApi` | Solicitar y consultar cancelación SAT, descargar acuse (PDF o XML) |
 | Emisores | `EmisoresApi` | Alta, listar, detalle, subir CSD, logo y formato del PDF |
 | Timbres | `TimbresApi` | Saldo del pool, reporte de consumo |
 
